@@ -1,4 +1,5 @@
 from typing import List
+import dill
 
 
 class BPE():
@@ -53,6 +54,18 @@ class BPE():
     
     def decode(self, token_ids: List[int]) -> str:
         return ''.join([self.id2token[token_id] for token_id in token_ids])
+    
+    def save(self, filename: str) -> None:
+        with open(filename, 'wb') as f:
+            dill.dump(self, f)
+        print(f'Объект сохранен в {filename}')
+
+    @classmethod
+    def load(cls, filename: str):
+        with open(filename, 'rb') as f:
+            obj = dill.load(f)
+        print(f'Объект загружен из {filename}')
+        return obj
 
 
     
