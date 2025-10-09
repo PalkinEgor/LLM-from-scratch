@@ -8,4 +8,4 @@ class PositionalEmbeddings(torch.nn.Module):
         self.embeddings = torch.nn.Embedding(max_seq_len, emb_size)
     
     def forward(self, seq_len: int) -> torch.Tensor:
-        return self.embeddings(torch.LongTensor(range(0, seq_len)))
+        return self.embeddings(torch.arange(seq_len))
