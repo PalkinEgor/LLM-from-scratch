@@ -6,22 +6,22 @@
 ---
 
 ## 🏗️ Структура проекта
-llm_from_scratch/
-│
-├── components/ # Базовые блоки архитектуры
-│ ├── decoder.py
-│ ├── feedForward.py
-│ ├── headAttention.py
-│ ├── multiHeadAttention.py
-│ ├── positionalEmbeddings.py
-│ └── tokenEmbeddings.py
-│
-├── models/ # Полные реализации моделей
-│ └── gpt1.py
-│
-├── utils/ # Вспомогательные функции
-│ ├── bpe.py # Реализация Byte-Pair Encoding
-│ └── getData.py # Dataset класс
+llm_from_scratch/  
+│  
+├── components/ # Базовые блоки архитектуры  
+│ ├── decoder.py  
+│ ├── feedForward.py  
+│ ├── headAttention.py  
+│ ├── multiHeadAttention.py  
+│ ├── positionalEmbeddings.py  
+│ └── tokenEmbeddings.py  
+│  
+├── models/ # Полные реализации моделей  
+│ └── gpt1.py  
+│  
+├── utils/ # Вспомогательные функции  
+│ ├── bpe.py # Реализация Byte-Pair Encoding  
+│ └── getData.py # Dataset класс  
 
 ---
 
