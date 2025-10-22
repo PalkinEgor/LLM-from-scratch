@@ -1,8 +1,8 @@
 import torch
 from torch.utils.data import DataLoader
-from tokenEmbeddings import TokenEmbeddings
-from positionalEmbeddings import PositionalEmbeddings
-from decoder import Decoder
+from components.tokenEmbeddings import TokenEmbeddings
+from components.positionalEmbeddings import PositionalEmbeddings
+from components.decoder import Decoder
 
 class GPT(torch.nn.Module):
     def __init__(self, vocab_size: int, max_seq_len: int, emb_size: int, 
