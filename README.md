@@ -46,3 +46,10 @@ llm_from_scratch/
 - Реализация Mistral
 - Реализация Mixtral
 - Реализация Gemma
+
+---
+
+## ⚙️ Технологический стек
+- Python 3.10+
+- PyTorch
+- dill
