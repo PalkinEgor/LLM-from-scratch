@@ -1,11 +1,12 @@
 import torch
+from torch.utils.data import DataLoader
 from tokenEmbeddings import TokenEmbeddings
 from positionalEmbeddings import PositionalEmbeddings
 from decoder import Decoder
 
 class GPT(torch.nn.Module):
     def __init__(self, vocab_size: int, max_seq_len: int, emb_size: int, 
-                 num_heads: int, head_size: int, num_layers: int, dropout: float=0.1):
+                 num_heads: int, head_size: int, num_layers: int, dropout: float=0.1, device: str='cpu'):
         super().__init__()
         self.vocab_size = vocab_size
         self.max_seq_len = max_seq_len
@@ -13,6 +14,7 @@ class GPT(torch.nn.Module):
         self.num_heads = num_heads
         self.head_size = head_size
         self.num_layers = num_layers
+        self.device = device
 
         self.tokenEmbeddings = TokenEmbeddings(vocab_size, emb_size)
         self.positionalEmbeddings = PositionalEmbeddings(max_seq_len, emb_size)
@@ -26,6 +28,41 @@ class GPT(torch.nn.Module):
         embeddings = self.decoderBlocks(embeddings)
         logits = self.linear(embeddings)
         return logits
+    
+    def fit(self, train_loader: DataLoader, valid_loader: DataLoader, num_epoch: int, learning_rate: float):
+        self.to(self.device)
+        optimizer = torch.optim.Adam(self.parameters(), lr=learning_rate)
+        loss_fn = torch.nn.functional.cross_entropy()
+        for i in range(num_epoch):
+            self.train()
+            total_loss = 0.0
+            for batch in train_loader:
+                input_ids = batch[0]
+                target = batch[1].reshape(-1)
+
+                logits = self(input_ids)
+                logits = logits.reshape(-1, logits.shape[-1])
+                loss = loss_fn(logits, target)
+                total_loss += loss.item()
+
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()            
+            print(f'Epoch: {i + 1}; Train Loss: {total_loss}')
+            
+            self.eval()
+            total_eval_loss = 0.0
+            with torch.no_grad():
+                for batch in valid_loader:
+                    input_ids = batch[0]
+                    target = batch[1].reshape(-1)
+
+                    logits = self(input_ids)
+                    logits = logits.reshape(-1, logits.shape[-1])
+
+                    loss = loss_fn(logits, target)  
+                    total_eval_loss += loss.item()
+            print(f'Epoch: {i + 1}; Eval Loss: {total_eval_loss}')            
     
     def generate(self, x: torch.Tensor, max_new_tokens: int, do_sample: bool, temperature: float=1.0, 
                  top_k=None, top_p=None):
