@@ -7,5 +7,5 @@ class PositionalEmbeddings(torch.nn.Module):
         self.emb_size = emb_size
         self.embeddings = torch.nn.Embedding(max_seq_len, emb_size)
     
-    def forward(self, seq_len: int) -> torch.Tensor:
-        return self.embeddings(torch.arange(seq_len))
+    def forward(self, seq_len: int, start_pos: int=0) -> torch.Tensor:
+        return self.embeddings(torch.arange(start_pos, start_pos + seq_len))

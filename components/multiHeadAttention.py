@@ -1,5 +1,5 @@
 import torch
-from headAttention import HeadAttention
+from components.headAttention import HeadAttention
 
 class MultiHeadAttention(torch.nn.Module):
     def __init__(self, num_heads: int, emb_size: int, head_size: int, max_seq_len: int, dropout: float=0.1):
@@ -13,8 +13,19 @@ class MultiHeadAttention(torch.nn.Module):
         self.linear = torch.nn.Linear(head_size * num_heads, emb_size)
         self.dropout = torch.nn.Dropout(dropout)        
     
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        result = []
-        for head in self.heads:
-            result.append(head(x))
-        return self.dropout(self.linear(torch.cat(result, 2)))
+    def forward(self, x: torch.Tensor, use_cache: bool=True, cache: list=None) -> torch.Tensor:
+        result_tensor = []
+        result_cache = []
+        for i, head in enumerate(self.heads):
+            if cache:
+                result = head(x, use_cache, cache[i])
+            else:
+                result = head(x, use_cache)
+            result_tensor.append(result[0])
+            if use_cache:
+                result_cache.append(result[1])
+
+        if use_cache:    
+            return self.dropout(self.linear(torch.cat(result_tensor, 2))), result_cache
+        else:
+            return self.dropout(self.linear(torch.cat(result_tensor, 2))), None

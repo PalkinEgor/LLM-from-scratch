@@ -2,9 +2,9 @@ import torch
 from torch.utils.data import DataLoader
 from components.tokenEmbeddings import TokenEmbeddings
 from components.positionalEmbeddings import PositionalEmbeddings
-from components.decoder import Decoder
+from components.decoder import DecoderGPT1
 
-class GPT(torch.nn.Module):
+class GPT1(torch.nn.Module):
     def __init__(self, vocab_size: int, max_seq_len: int, emb_size: int, 
                  num_heads: int, head_size: int, num_layers: int, dropout: float=0.1, device: str='cpu'):
         super().__init__()
@@ -19,7 +19,7 @@ class GPT(torch.nn.Module):
         self.tokenEmbeddings = TokenEmbeddings(vocab_size, emb_size)
         self.positionalEmbeddings = PositionalEmbeddings(max_seq_len, emb_size)
         self.dropout = torch.nn.Dropout(dropout)
-        self.decoderBlocks = torch.nn.Sequential(*[Decoder(num_heads, emb_size, head_size, max_seq_len, dropout) for _ in range(num_layers)])
+        self.decoderBlocks = torch.nn.Sequential(*[DecoderGPT1(num_heads, emb_size, head_size, max_seq_len, dropout) for _ in range(num_layers)])
         self.linear = torch.nn.Linear(emb_size, vocab_size)
     
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -32,7 +32,7 @@ class GPT(torch.nn.Module):
     def fit(self, train_loader: DataLoader, valid_loader: DataLoader, num_epoch: int, learning_rate: float):
         self.to(self.device)
         optimizer = torch.optim.Adam(self.parameters(), lr=learning_rate)
-        loss_fn = torch.nn.functional.cross_entropy()
+        loss_fn = torch.nn.CrossEntropyLoss()
         for i in range(num_epoch):
             self.train()
             total_loss = 0.0
@@ -79,7 +79,7 @@ class GPT(torch.nn.Module):
                     mask = sorted_indices[i, top_k:]
                     logits[i, mask] = float('-inf')
                 
-            if do_sample and top_p:
+            if do_sample and top_p is not None:
                 probs = torch.nn.functional.softmax(logits, -1)
                 _, sorted_indices = torch.sort(probs, descending=True)
                 for i in range(sorted_indices.shape[0]):

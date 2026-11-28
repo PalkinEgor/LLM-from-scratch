@@ -1,6 +1,6 @@
 import torch
 
-class FeedForward(torch.nn.Module):
+class FeedForwardGPT1(torch.nn.Module):
     def __init__(self, emb_size: int, dropout: float=0.1):
         super().__init__()
         self.emb_size = emb_size
@@ -12,3 +12,11 @@ class FeedForward(torch.nn.Module):
     
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.dropout(self.linear2(self.relu(self.linear1(x))))
+
+class FeedForwardGPT2(FeedForwardGPT1):
+    def __init__(self, emb_size: int, dropout: float=0.1):
+        super().__init__(emb_size, dropout)
+        self.gelu = torch.nn.GELU()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.dropout(self.linear2(self.gelu(self.linear1(x))))
