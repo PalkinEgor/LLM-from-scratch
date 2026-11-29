@@ -1,7 +1,5 @@
 import torch
 from torch.utils.data import DataLoader
-from components.tokenEmbeddings import TokenEmbeddings
-from components.positionalEmbeddings import PositionalEmbeddings
 from components.decoder import DecoderGPT2
 from models.gpt1 import GPT1
 
