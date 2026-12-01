@@ -1,5 +1,6 @@
 import torch
-from components.headAttention import HeadAttention
+from components.headAttention import HeadAttention, HeadAttentionRoPE
+from components.RoPE import RoPE
 
 class MultiHeadAttention(torch.nn.Module):
     def __init__(self, num_heads: int, emb_size: int, head_size: int, max_seq_len: int, dropout: float=0.1):
@@ -29,3 +30,8 @@ class MultiHeadAttention(torch.nn.Module):
             return self.dropout(self.linear(torch.cat(result_tensor, 2))), result_cache
         else:
             return self.dropout(self.linear(torch.cat(result_tensor, 2))), None
+
+class MultiHeadAttentionRope(MultiHeadAttention):
+    def __init__(self, num_heads: int, emb_size: int, head_size: int, max_seq_len: int, rope: RoPE, dropout: float=0.1):
+        super().__init__(num_heads, emb_size, head_size, max_seq_len, dropout)
+        self.heads = torch.nn.ModuleList([HeadAttentionRoPE(emb_size, head_size, max_seq_len, rope) for _ in range(num_heads)])

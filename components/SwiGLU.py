@@ -2,6 +2,7 @@ import torch
 
 class SwiGLU(torch.nn.Module):
     def __init__(self, emb_size: int, dropout: float=0.1):
+        super().__init__()
         self.gate = torch.nn.Linear(emb_size, emb_size * 4)
         self.up = torch.nn.Linear(emb_size, emb_size * 4)
         self.down = torch.nn.Linear(emb_size * 4, emb_size)
